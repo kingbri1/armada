@@ -360,3 +360,6 @@ v2_20260420_neil_armstrong_arm64_qcom_sm8650_misc_enhancements.patch
 
 # ============== Build host tools ==============
 0000-tools-linux-types.h-Add-128-bit-integer-types-for-arm64-UAPI-structures.patch
+
+# Experimental USB-C DP fix (issue #755)
+9999-usbss-dp-altmode-fix.patch

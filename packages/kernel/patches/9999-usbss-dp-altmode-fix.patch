@@ -1,0 +1,29 @@
+--- a/drivers/usb/typec/mux/wcd939x-usbss.c
++++ b/drivers/usb/typec/mux/wcd939x-usbss.c
+@@ -252,9 +252,10 @@
+ 		enable_usb = true;
+ 	} else if (usbss->svid) {
+ 		switch (usbss->mode) {
+-		/* DP Only */
++		/* Four-lane DP still permits USB 2.0. */
+ 		case TYPEC_DP_STATE_C:
+ 		case TYPEC_DP_STATE_E:
++			enable_usb = true;
+ 			enable_dp = true;
+ 			break;
+ 
+@@ -562,5 +563,14 @@
+ 
+ 	mutex_lock(&usbss->lock);
+ 
++	/* Preserve active DP routing against bare USB mode requests. */
++	if (!state->alt && state->mode == TYPEC_STATE_USB &&
++	    usbss->svid == USB_TYPEC_DP_SID &&
++	    usbss->mode >= TYPEC_STATE_MODAL) {
++		mutex_unlock(&usbss->lock);
++		return 0;
++	}
++
++
+ 	if (usbss->mode != state->mode) {
+ 		usbss->mode = state->mode;
