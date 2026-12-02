@@ -1,6 +1,8 @@
+diff --git a/drivers/usb/typec/mux/wcd939x-usbss.c b/drivers/usb/typec/mux/wcd939x-usbss.c
+index 195a898..604cb7e 100644
 --- a/drivers/usb/typec/mux/wcd939x-usbss.c
 +++ b/drivers/usb/typec/mux/wcd939x-usbss.c
-@@ -252,9 +252,14 @@
+@@ -252,9 +252,14 @@ static int wcd939x_usbss_set(struct wcd939x_usbss *usbss)
  		enable_usb = true;
  	} else if (usbss->svid) {
  		switch (usbss->mode) {
@@ -16,7 +18,7 @@
  			enable_dp = true;
  			break;
  
-@@ -562,5 +567,19 @@
+@@ -562,6 +567,20 @@ static int wcd939x_usbss_mux_set(struct typec_mux_dev *mux,
  
  	mutex_lock(&usbss->lock);
  
@@ -36,3 +38,4 @@
 +
  	if (usbss->mode != state->mode) {
  		usbss->mode = state->mode;
+ 
