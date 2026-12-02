@@ -1,0 +1,41 @@
+diff --git a/drivers/usb/typec/mux/wcd939x-usbss.c b/drivers/usb/typec/mux/wcd939x-usbss.c
+index 195a898..604cb7e 100644
+--- a/drivers/usb/typec/mux/wcd939x-usbss.c
++++ b/drivers/usb/typec/mux/wcd939x-usbss.c
+@@ -252,9 +252,14 @@ static int wcd939x_usbss_set(struct wcd939x_usbss *usbss)
+ 		enable_usb = true;
+ 	} else if (usbss->svid) {
+ 		switch (usbss->mode) {
+-		/* DP Only */
++		/*
++		 * DP on all four SuperSpeed lanes. USB 2.0 D+/D- is not
++		 * part of the pin assignment and stays available, so keep
++		 * the USB2 (DNL/DPR) switches on as well.
++		 */
+ 		case TYPEC_DP_STATE_C:
+ 		case TYPEC_DP_STATE_E:
++			enable_usb = true;
+ 			enable_dp = true;
+ 			break;
+ 
+@@ -562,6 +567,20 @@ static int wcd939x_usbss_mux_set(struct typec_mux_dev *mux,
+ 
+ 	mutex_lock(&usbss->lock);
+ 
++	/*
++	 * On pmic_glink platforms both pmic_glink_altmode and the UCSI typec
++	 * port drive this mode-switch. UCSI sends a bare TYPEC_STATE_USB for
++	 * every USB-capable partner, including one already in DP altmode;
++	 * applying it turns the DP AUX switches off and DPCD reads time out.
++	 * Keep the DP routing; SAFE/NO_CONN on unplug still resets it.
++	 */
++	if (!state->alt && state->mode == TYPEC_STATE_USB &&
++	    usbss->svid == USB_TYPEC_DP_SID &&
++	    usbss->mode >= TYPEC_STATE_MODAL) {
++		mutex_unlock(&usbss->lock);
++		return 0;
++	}
++
+ 	if (usbss->mode != state->mode) {
+ 		usbss->mode = state->mode;
+ 
